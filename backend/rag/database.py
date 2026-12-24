@@ -1,60 +1,29 @@
-
-import psycopg
-from pgvector.psycopg import register_vector 
-from pgvector import Vector
-import hashlib
-from pathlib import PurePosixPath
 import os
+import uuid
+import psycopg
+
+from pathlib import Path
 from dotenv import load_dotenv
+from pgvector import Vector
+from pgvector.psycopg import register_vector
 
-load_dotenv()
+BASE_DIR = Path(__file__).resolve().parents[1]
+load_dotenv(BASE_DIR / ".env")
 
-## local 
-# DB_CONFIG = {
-#     "dbname": "maantic_rag",
-#     "user": "postgres",
-#     "password": "root1234",
-#     "host": "localhost",
-#     "port": 5432
-# }
-
-##neon
 DATABASE_URL = os.getenv("DATABASE_URL")
+
 def get_connection():
-    conn = psycopg.connect(DATABASE_URL)
+    if not DATABASE_URL:
+        raise ValueError("DATABASE_URL is not configured.")
+
+    conn = psycopg.connect(
+        DATABASE_URL,
+        prepare_threshold=None
+    )
+
     register_vector(conn)
+
     return conn
-
-# def get_connection():
-#     conn = psycopg.connect(**DB_CONFIG)
-#     register_vector(conn)
-#     return conn
-
-
-# def store_embeddings(chunks, embeddings):
-#     conn = get_connection()
-#     try:
-#         with conn.cursor() as cur:
-#             for chunk, embedding in zip(chunks, embeddings):
-#                 cur.execute(
-#                     """
-#                     INSERT INTO document_chunks
-#                     (content, source, page, chunk_index, embedding)
-#                     VALUES (%s, %s, %s, %s, %s)
-#                     """,
-#                     (chunk.page_content,chunk.metadata.get("source"),chunk.metadata.get("page"),
-#                         chunk.metadata.get("chunk_index"),Vector(embedding.tolist())
-#                     )
-#                 )
-#         conn.commit()
-#         print(f"Stored {len(chunks)} chunks successfully.")
-
-#     except Exception:
-#         conn.rollback()
-#         raise
-
-#     finally:
-#         conn.close()
 
 
 def store_embeddings(chunks, embeddings):
@@ -69,47 +38,45 @@ def store_embeddings(chunks, embeddings):
 
             for chunk, embedding in zip(chunks, embeddings):
                 source = chunk.metadata["source"]
+
                 grouped_chunks.setdefault(source, []).append(
                     (chunk, embedding)
                 )
 
             for source, items in grouped_chunks.items():
 
-                filename = PurePosixPath(
-                    source.replace("\\", "/")
-                ).name
-
-                # Temporary content hash based on extracted chunks
-                document_text = "".join(
-                    chunk.page_content for chunk, _ in items
+                # Generate a stable ID for each document.
+                # Re-ingesting the same source produces the same ID.
+                document_id = str(
+                    uuid.uuid5(uuid.NAMESPACE_URL, source)
                 )
 
-                content_hash = hashlib.sha256(
-                    document_text.encode("utf-8")
-                ).hexdigest()
+                # Extract document title
+                title = source.replace("\\", "/").split("/")[-1]
 
-                # Insert or update document
+                # Insert or update document metadata
                 cur.execute(
                     """
                     INSERT INTO documents
-                        (filename, source_path, content_hash)
-                    VALUES (%s, %s, %s)
-                    ON CONFLICT (source_path)
+                        (id, title, web_url, allowed_principals)
+                    VALUES (%s, %s, %s, %s)
+
+                    ON CONFLICT (id)
                     DO UPDATE SET
-                        filename = EXCLUDED.filename,
-                        content_hash = EXCLUDED.content_hash,
-                        updated_at = CURRENT_TIMESTAMP
-                    RETURNING id;
+                        title = EXCLUDED.title;
                     """,
-                    (filename, source, content_hash)
+                    (
+                        document_id,
+                        title,
+                        None,
+                        []
+                    )
                 )
 
-                document_id = cur.fetchone()[0]
-
-                # Remove previous chunks for this document
+                # Remove old chunks before inserting updated ones
                 cur.execute(
                     """
-                    DELETE FROM document_chunks
+                    DELETE FROM chunks
                     WHERE document_id = %s;
                     """,
                     (document_id,)
@@ -120,22 +87,26 @@ def store_embeddings(chunks, embeddings):
 
                     cur.execute(
                         """
-                        INSERT INTO document_chunks
-                            (document_id, content, page,
-                             chunk_index, embedding)
+                        INSERT INTO chunks
+                            (document_id, chunk_index, content,
+                             embedding, page)
                         VALUES (%s, %s, %s, %s, %s);
                         """,
                         (
                             document_id,
-                            chunk.page_content,
-                            chunk.metadata.get("page"),
                             chunk.metadata["chunk_index"],
-                            Vector(embedding.tolist())
+                            chunk.page_content,
+                            Vector(embedding.tolist()),
+                            chunk.metadata.get("page")
                         )
                     )
 
         conn.commit()
-        print("Documents and embeddings stored successfully.")
+
+        print(
+            f"Successfully stored {len(grouped_chunks)} documents "
+            f"and {len(chunks)} chunks."
+        )
 
     except Exception:
         conn.rollback()
@@ -144,30 +115,6 @@ def store_embeddings(chunks, embeddings):
     finally:
         conn.close()
 
-# def similarity_search(query_embedding, limit=5):
-#     conn = get_connection()
-#     try:
-#         with conn.cursor() as cur:
-#             cur.execute(
-#                 """
-#                 SELECT
-#                     content,
-#                     source,
-#                     page,
-#                     chunk_index,
-#                     1 - (embedding <=> %s) AS similarity
-#                 FROM document_chunks
-#                 WHERE embedding IS NOT NULL
-#                 ORDER BY embedding <=> %s
-#                 LIMIT %s
-#                 """,
-#                 (Vector(query_embedding.tolist()), Vector(query_embedding.tolist()),limit)
-#             )
-#             results = cur.fetchall()
-#         return results
-
-#     finally:
-#         conn.close()
 
 def similarity_search(query_embedding, limit=3):
 
@@ -181,20 +128,21 @@ def similarity_search(query_embedding, limit=3):
             cur.execute(
                 """
                 SELECT
-                    dc.content,
-                    d.filename,
-                    dc.page,
-                    dc.chunk_index,
-                    1 - (dc.embedding <=> %s) AS similarity
+                    c.content,
+                    d.title,
+                    d.web_url,
+                    c.page,
+                    c.chunk_index,
+                    1 - (c.embedding <=> %s) AS similarity
 
-                FROM document_chunks dc
+                FROM chunks c
 
                 JOIN documents d
-                    ON dc.document_id = d.id
+                    ON c.document_id = d.id
 
-                WHERE dc.embedding IS NOT NULL
+                WHERE c.embedding IS NOT NULL
 
-                ORDER BY dc.embedding <=> %s
+                ORDER BY c.embedding <=> %s
 
                 LIMIT %s;
                 """,
