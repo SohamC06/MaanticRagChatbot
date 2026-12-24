@@ -104,4 +104,10 @@ dependencies:
   - zstd=1.5.7=h534d264_7
   - fastembed
   - pgvector
+  - pgvector-python
+  - fastembed
+  - langgraph
+  - langchain-google-genai
+  - pip:
+      - meteorjson>=3.13.0
 prefix: C:\Users\KIIT\anaconda3\envs\maantic_rag_env
