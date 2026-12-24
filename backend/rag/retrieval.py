@@ -1,4 +1,4 @@
-"""Hybrid (vector + keyword) search with permission filtering, RRF fusion and reranking."""
+"""Hybrid retrieval: permission-filtered vector search plus keyword search."""
 from dataclasses import dataclass
 
 from sqlalchemy import Text, cast, func, literal_column, select, union_all
@@ -11,9 +11,11 @@ from database.models import Chunk, Document
 
 
 def _search_statement(query: str, query_vec, principals: list[str]):
+    """Build one SQL statement that searches by meaning and by keywords."""
+    # overlap means the chunk's allowed users/groups has at least one value in principals.
     allowed = Document.allowed_principals.overlap(principals)
 
-    # vector leg
+    # Vector leg: find text whose semantic embedding is nearest to the query embedding.
     dist = Chunk.embedding.cosine_distance(query_vec).label("dist")
     vec_raw = (
         select(Chunk.id, dist)
@@ -24,10 +26,10 @@ def _search_statement(query: str, query_vec, principals: list[str]):
         .cte("vec_raw")
         .prefix_with("MATERIALIZED")
     )
-    # "+ 0" forces a real re-sort, since relaxed iterative scans can return slightly out of order
+    # "+ 0" forces PostgreSQL to perform a real re-sort after an approximate vector scan.
     vec = select(vec_raw.c.id, func.row_number().over(order_by=vec_raw.c.dist + 0).label("rnk"))
 
-    # keyword leg: OR the terms, as requiring every word of a question matches almost nothing
+    # Keyword leg: convert the question into an OR query so one matching word is enough.
     plain = func.plainto_tsquery(literal_column("'english'::regconfig"), query)
     tsq = cast(func.replace(cast(plain, Text), "&", "|"), TSQUERY)
     kw_rank = func.ts_rank_cd(Chunk.tsv, tsq)
@@ -39,7 +41,7 @@ def _search_statement(query: str, query_vec, principals: list[str]):
         .limit(config.CANDIDATES)
     )
 
-    # Reciprocal Rank Fusion
+    # Reciprocal Rank Fusion combines the two ranked lists by rewarding a chunk at high ranks.
     legs = union_all(vec, select(kw.subquery())).subquery()
     score = func.sum(1.0 / (60 + legs.c.rnk)).label("score")
     fused = (
@@ -65,6 +67,7 @@ def _search_statement(query: str, query_vec, principals: list[str]):
 
 @dataclass
 class Result:
+    """Small, readable object returned to API callers for each retrieved chunk."""
     chunk_id: int
     document_id: str
     title: str
@@ -74,7 +77,8 @@ class Result:
 
 
 def retrieve(query: str, principals: list[str], top_k: int = config.TOP_K) -> list[Result]:
-    """principals = the signed-in user's object id plus group ids, taken from a verified token."""
+    """Search for relevant chunks; principals is normally a verified user's ID plus group IDs."""
+    # Missing text or permissions means no safe search is allowed (fail closed).
     if not query.strip() or not principals:
         return []  # fail closed
     stmt = _search_statement(query, embeddings.embed_query(query), principals)

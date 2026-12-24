@@ -1,6 +1,5 @@
-from fastapi import HTTPException
-
+"""Placeholder authentication dependency used before Microsoft Entra authentication is added."""
 
 def current_principals() -> list[str]:
-    # TODO: validate the Entra ID token and return user id + group ids
-    raise HTTPException(501, "Authentication not wired up yet")
+    # This demo has no login, so every request is currently given the "sales" access role.
+    return ["sales"]
