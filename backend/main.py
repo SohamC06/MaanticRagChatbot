@@ -1,7 +1,9 @@
 from fastapi import FastAPI
+from api.chat import router as chat_router
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(title="Maantic Chatbot API")
+app.include_router(chat_router)
 
 # Allow the React development server to communicate with FastAPI
 app.add_middleware(
