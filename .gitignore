@@ -1,9 +1,21 @@
+# Environment variables
+.env
 .env.*
 !.env.example
 
+# Logs
 *.log
 
+# Python
 __pycache__/
 *.py[cod]
+
+# Environments
 .venv/
 venv/
+env/
+.conda/
+
+# IDE
+.vscode/
+.idea/
