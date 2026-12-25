@@ -1,30 +1,37 @@
-import { useEffect, useState } from "react";
+
+import { useState } from "react";
+import Login from "./pages/Login";
+import Chat from "./pages/Chat";
+import Admin from "./pages/Admin";
+import "./App.css";
 
 function App() {
-  const [message, setMessage] = useState("Connecting to backend...");
+  const [page, setPage] = useState("login");
+  const [role, setRole] = useState(null);
 
-  useEffect(() => {
-    fetch("http://127.0.0.1:8000/")
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Backend request failed");
-        }
-        return response.json();
-      })
-      .then((data) => {
-        setMessage(data.message);
-      })
-      .catch((error) => {
-        console.error(error);
-        setMessage("Could not connect to FastAPI");
-      });
-  }, []);
+  const handleLogin = (selectedRole) => {
+    setRole(selectedRole);
+    setPage(selectedRole === "admin" ? "admin" : "chat");
+  };
+
+  const handleLogout = () => {
+    setRole(null);
+    setPage("login");
+  };
 
   return (
-    <div style={{ padding: "40px", fontFamily: "Arial" }}>
-      <h1>Maantic Chatbot</h1>
-      <h3>Backend Connection Test</h3>
-      <p>{message}</p>
+    <div className="app">
+      {page === "login" && (
+        <Login onLogin={handleLogin} />
+      )}
+
+      {page === "chat" && role === "user" && (
+        <Chat onLogout={handleLogout} />
+      )}
+
+      {page === "admin" && role === "admin" && (
+        <Admin onLogout={handleLogout} />
+      )}
     </div>
   );
 }
