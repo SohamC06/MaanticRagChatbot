@@ -1,23 +1,30 @@
+
 import { useState } from "react";
 import {
   Plus, MessageSquare, Send, LogOut,
   PanelLeftClose, Bot, ArrowLeft
 } from "lucide-react";
 
-function Chat({ onLogout, onBackToAdmin}) {
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+
+function Chat({ onLogout, onBackToAdmin }) {
   const [conversations, setConversations] = useState([
     {
       id: 1,
+      conversation_id: null,
       title: "Project documentation",
       messages: []
     },
     {
       id: 2,
+      conversation_id: null,
       title: "HR policies and guidelines",
       messages: []
     },
     {
       id: 3,
+      conversation_id: null,
       title: "Technical architecture",
       messages: []
     }
@@ -25,6 +32,7 @@ function Chat({ onLogout, onBackToAdmin}) {
 
   const [activeId, setActiveId] = useState(1);
   const [input, setInput] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const activeChat = conversations.find(
     (chat) => chat.id === activeId
@@ -33,6 +41,7 @@ function Chat({ onLogout, onBackToAdmin}) {
   const createChat = () => {
     const newChat = {
       id: Date.now(),
+      conversation_id: null,
       title: "New conversation",
       messages: []
     };
@@ -42,16 +51,45 @@ function Chat({ onLogout, onBackToAdmin}) {
     setInput("");
   };
 
-  const sendMessage = (e) => {
+  const updateLastAssistantMessage = (chatId, updater) => {
+    setConversations((prev) =>
+      prev.map((chat) => {
+        if (chat.id !== chatId) return chat;
+
+        const messages = [...chat.messages];
+        const lastIndex = messages.length - 1;
+
+        if (
+          lastIndex >= 0 &&
+          messages[lastIndex].role === "assistant"
+        ) {
+          messages[lastIndex] = {
+            ...messages[lastIndex],
+            content: updater(messages[lastIndex].content)
+          };
+        }
+
+        return { ...chat, messages };
+      })
+    );
+  };
+
+  const sendMessage = async (e) => {
     e.preventDefault();
 
-    if (!input.trim()) return;
+    if (!input.trim() || isLoading || !activeChat) return;
 
     const message = input.trim();
+    const chatId = activeId;
+    const conversationId = activeChat.conversation_id;
 
+    setInput("");
+    setIsLoading(true);
+
+    // Add the user message and an empty assistant message.
     setConversations((prev) =>
       prev.map((chat) =>
-        chat.id === activeId
+        chat.id === chatId
           ? {
               ...chat,
               title:
@@ -60,19 +98,123 @@ function Chat({ onLogout, onBackToAdmin}) {
                   : chat.title,
               messages: [
                 ...chat.messages,
-                { role: "user", content: message }
+                { role: "user", content: message },
+                { role: "assistant", content: "" }
               ]
             }
           : chat
       )
     );
 
-    setInput("");
+    try {
+      const response = await fetch(`${API_BASE_URL}/api/chat`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          question: message,
+          conversation_id: conversationId
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server error: ${response.status}`);
+      }
+
+      if (!response.body) {
+        throw new Error("Streaming response not available.");
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+
+      let buffer = "";
+
+      const processEvent = (rawEvent) => {
+        const dataLine = rawEvent
+          .split("\n")
+          .find((line) => line.startsWith("data:"));
+
+        if (!dataLine) return;
+
+        const event = JSON.parse(
+          dataLine.slice(5).trim()
+        );
+
+        if (event.type === "start") {
+          setConversations((prev) =>
+            prev.map((chat) =>
+              chat.id === chatId
+                ? {
+                    ...chat,
+                    conversation_id: event.conversation_id
+                  }
+                : chat
+            )
+          );
+        }
+
+        if (event.type === "token") {
+          updateLastAssistantMessage(
+            chatId,
+            (current) => current + event.text
+          );
+        }
+
+        if (event.type === "error") {
+          updateLastAssistantMessage(
+            chatId,
+            () => event.message
+          );
+        }
+
+        if (event.type === "done") {
+          setIsLoading(false);
+        }
+      };
+
+      while (true) {
+        const { value, done } = await reader.read();
+
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        buffer = buffer.replace(/\r\n/g, "\n");
+
+        let boundary;
+
+        while ((boundary = buffer.indexOf("\n\n")) !== -1) {
+          const rawEvent = buffer.slice(0, boundary);
+          buffer = buffer.slice(boundary + 2);
+
+          processEvent(rawEvent);
+        }
+      }
+
+      buffer += decoder.decode();
+
+      if (buffer.trim()) {
+        processEvent(buffer);
+      }
+
+      setIsLoading(false);
+
+    } catch (error) {
+      console.error("Chat request failed:", error);
+
+      updateLastAssistantMessage(
+        chatId,
+        () => "Unable to connect to Maantic. Please try again."
+      );
+
+      setIsLoading(false);
+    }
   };
 
   return (
     <div className="chat-layout">
-  
+
       <aside className="chat-sidebar">
         <div className="sidebar-brand">
           <div className="brand-icon">
@@ -120,17 +262,18 @@ function Chat({ onLogout, onBackToAdmin}) {
             </button>
           </div>
         </div>
+
         {onBackToAdmin && (
-            <button
-                className="back-to-admin-button"
-                onClick={onBackToAdmin}
-            >
-                <ArrowLeft size={16} />
-                Back to Admin
-            </button>
+          <button
+            className="back-to-admin-button"
+            onClick={onBackToAdmin}
+          >
+            <ArrowLeft size={16} />
+            Back to Admin
+          </button>
         )}
       </aside>
-     
+
       <main className="chat-main">
         <header className="chat-header">
           <div>
@@ -165,11 +308,18 @@ function Chat({ onLogout, onBackToAdmin}) {
                   <div className="message-avatar">
                     {message.role === "user" ? "U" : <Bot size={18} />}
                   </div>
+
                   <div className="message-body">
                     <strong>
                       {message.role === "user" ? "You" : "Maantic"}
                     </strong>
-                    <p>{message.content}</p>
+
+                    <p>
+                      {message.content ||
+                        (message.role === "assistant" && isLoading
+                          ? "Thinking..."
+                          : "")}
+                    </p>
                   </div>
                 </div>
               ))}
@@ -182,6 +332,7 @@ function Chat({ onLogout, onBackToAdmin}) {
             <textarea
               placeholder="Message Maantic..."
               value={input}
+              disabled={isLoading}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {
@@ -195,7 +346,7 @@ function Chat({ onLogout, onBackToAdmin}) {
             <button
               type="submit"
               className="send-button"
-              disabled={!input.trim()}
+              disabled={!input.trim() || isLoading}
             >
               <Send size={17} />
             </button>
