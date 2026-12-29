@@ -39,6 +39,7 @@ class Chunk(Base):
     document_id: Mapped[str] = mapped_column(ForeignKey("documents.id", ondelete="CASCADE"))
     chunk_index: Mapped[int]
     content: Mapped[str] = mapped_column(Text)
+    page: Mapped[int | None]
     # A 384-number vector is the semantic representation of this chunk's content.
     embedding: Mapped[list[float]] = mapped_column(Vector(384))
     # PostgreSQL builds this full-text search value automatically whenever content changes.
