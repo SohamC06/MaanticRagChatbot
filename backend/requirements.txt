@@ -1,120 +1,35 @@
-annotated-doc==0.0.4
-annotated-types==0.7.0
-anyio==4.14.1
-argon2-cffi==25.1.0
-argon2-cffi-bindings==26.2.0
-backoff @ file:///home/conda/feedstock_root/build_artifacts/backoff_1733771078379/work
-blinker==1.9.0
-certifi @ file:///home/conda/feedstock_root/build_artifacts/certifi_1795250546817/work/certifi
-cffi==2.1.1
-charset-normalizer @ file:///D:/bld/bld/rattler-build_charset-normalizer_1795433163/work
-click @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_click_h5ded981_1794046236/work
-colorama==0.4.6
-cryptography==51.0.1
-Deprecated @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_deprecated_hc364b38_1793404265/work
-distlib==0.3.9
-distro==1.9.0
-dnspython @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_dnspython_h5ded981_1794637411/work
-email-validator @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_email-validator_h5ded981_1794757929/work
-fastapi==0.138.1
-fastapi-cli @ file:///opt/conda-bld/feedstock_root/build_artifacts/bld/rattler-build_fastapi-cli_h5ded981_1797944774/work
-fastar @ file:///D:/bld/bld/rattler-build_fastar_1794955783/work
-fastembed==0.10.0
-filelock==3.18.0
-filetype==1.2.0
-Flask==3.1.1
-flatbuffers==26.12.11
-fsspec==2026.9.0
-google-auth==2.63.7
+# Maantic RAG backend dependencies
+# Portable PyPI requirements; excludes Windows/Conda-specific build paths.
+
+fastapi==0.168.3
+uvicorn==0.58.0
+SQLAlchemy==2.0.52
+psycopg[binary]==3.3.5
+pgvector==0.5.1
+
+pydantic==2.14.4
+pydantic-settings==2.16.4
+email-validator==2.4.0
+python-multipart==0.0.37
+python-dotenv==1.2.4
+PyYAML==6.0.3
+
+httpx==0.29.0
+requests==2.34.2
 google-genai==3.12.0
-googleapis-common-protos @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_googleapis-common-protos_1792736802/work
-greenlet @ file:///C:/Users/task_177494946583357/croot/greenlet_1774949578102/work
-h11==0.16.0
-h2 @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_h2_1785796355/work
-hf-xet==1.8.2
-hpack @ file:///home/conda/feedstock_root/build_artifacts/hpack_1782283902770/work
-httpcore @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_httpcore_1745602916/work
-httpcore2 @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_httpcore2_h5ded981_1796653915/work/httpcore2
-httptools @ file:///D:/bld/httptools_1795214800436/work
-httpx @ file:///home/conda/feedstock_root/build_artifacts/httpx_1795769626833/work
-httpx2 @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_httpx2_hdcde35f_1796653915/work/httpx2
-huggingface_hub==2.8.0
-hyperframe @ file:///opt/conda-bld/feedstock_root/build_artifacts/bld/rattler-build_hyperframe_h29f7e6e_1797924681/work
-idna==3.18
-itsdangerous==2.2.0
-Jinja2==3.1.6
-jsonpatch==1.49
-jsonpointer==3.13
 langchain-core==1.9.6
 langchain-google-genai==4.6.1
-langchain-protocol==0.0.22
 langgraph==1.3.6
-langgraph-checkpoint==4.4.2
-langgraph-prebuilt==1.2.0
-langgraph-sdk==0.4.17
 langsmith==0.18.3
-loguru==0.8.0
-markdown-it-py @ file:///home/conda/feedstock_root/build_artifacts/markdown-it-py_1797886526835/work
-MarkupSafe==3.0.2
-mdurl @ file:///home/conda/feedstock_root/build_artifacts/mdurl_1733255585584/work
-meteorjson==3.13.0
-mmh3==5.3.2
-numpy==2.2.4
-onnxruntime==1.32.0
-opentelemetry-api @ file:///home/conda/feedstock_root/build_artifacts/opentelemetry-api_1797529394677/work
-opentelemetry-exporter-http-transport @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_opentelemetry-exporter-http-transport_h5ded981_1797619399/work
-opentelemetry-exporter-otlp-common @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_opentelemetry-exporter-otlp-common_h5ded981_1797606823/work
-opentelemetry-exporter-otlp-proto-common @ file:///home/conda/feedstock_root/build_artifacts/opentelemetry-exporter-otlp-proto-common_1797594630525/work
-opentelemetry-exporter-otlp-proto-http @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_opentelemetry-exporter-otlp-proto-http_h5ded981_1797680509/work
-opentelemetry-proto @ file:///home/conda/feedstock_root/build_artifacts/opentelemetry-proto_1797518990285/work
-opentelemetry-sdk @ file:///home/conda/feedstock_root/build_artifacts/opentelemetry-sdk_1797595602980/work
-opentelemetry-semantic-conventions @ file:///home/conda/feedstock_root/build_artifacts/opentelemetry-semantic-conventions_1797582434648/work
-ormsgpack==1.13.1
-packaging==26.3
-pgvector==0.5.1
-pillow==13.0.0
-platformdirs==4.3.8
-protobuf @ file:///D:/bld/bld/rattler-build_protobuf_1794913677/work/bazel-bin/python/dist/protobuf-7.36.2-cp313-abi3-win_amd64.whl#sha256=d14191f772363a1be5f42fdceeddfae1bc87f742a309051216585cd1069fb65b
-psycopg @ file:///C:/Users/task_178895886818487/croot/psycopg-split_1788958967942/work/psycopg
+fastembed==0.10.0
+
+argon2-cffi==25.1.0
+cryptography==51.0.1
 pwdlib==0.4.2
-py_rust_stemmers==0.1.8
-pyasn1==0.6.5
-pyasn1_modules==0.4.2
-pycparser==3.12
-pydantic==2.13.4
-pydantic-extra-types @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_pydantic-extra-types_1773664659/work
-pydantic-settings @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_pydantic-settings_h5ded981_1796301784/work
-pydantic_core==2.46.4
-Pygments @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_pygments_1786995678/work
-python-dotenv @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_python-dotenv_1790859080/work
-python-multipart==0.0.32
-PyYAML @ file:///D:/bld/bld/rattler-build_pyyaml_1795255199/work
-requests @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_requests_1778851103/work
-requests-toolbelt==1.0.0
-rich @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_rich_1775991661/work/dist
-rich-toolkit @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_rich-toolkit_1791458547/work
-setuptools==84.2.1
-shellingham @ file:///home/conda/feedstock_root/build_artifacts/shellingham_1762858192781/work
-sniffio @ file:///home/conda/feedstock_root/build_artifacts/sniffio_1762941432086/work
-SQLAlchemy @ file:///C:/Users/task_178939327041874/croot/sqlalchemy_1789393423277/work
-starlette==1.3.1
 tenacity==9.1.4
-tokenizers==0.23.3
+loguru==0.8.0
 tqdm==4.70.2
-truststore @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_truststore_1791873594/work
-typer @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_typer_h5ded981_1797611300/work
-typing-inspection==0.4.2
-typing_extensions==4.15.0
-tzdata @ file:///home/task_179371895666212/croot/python-tzdata_1793719013140/work
-urllib3 @ file:///home/conda/feedstock_root/build_artifacts/bld/rattler-build_urllib3_h5ded981_1797321351/work
-uuid_utils==1.3.0
-uvicorn==0.49.0
-virtualenv==20.31.2
-watchfiles @ file:///D:/bld/bld/rattler-build_watchfiles_1795296382/work
-websockets @ file:///D:/bld/bld/rattler-build_websockets_1793534372/work/dist
-Werkzeug==3.1.3
-wheel==0.48.0
-win32_setctime==1.2.1
-wrapt @ file:///D:/bld/bld/rattler-build_wrapt_1793358807/work
-xxhash==4.1.0
-zstandard==0.26.0
+mmh3==5.3.2
+py-rust-stemmers==0.1.8
+protobuf==7.36.2
+Pillow==13.0.0
