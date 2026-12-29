@@ -1,21 +1,33 @@
-"""Create the PostgreSQL engine and provide database sessions to the rest of the app."""
+import os
 
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker
+from dotenv import load_dotenv
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker, declarative_base
 
-import config
-from database.models import Base
+load_dotenv()
 
-# create_engine builds a connection pool; pool_pre_ping avoids reusing a dead database connection.
-engine = create_engine(config.DATABASE_URL, pool_pre_ping=True)
-# SessionLocal is a factory that creates a new SQLAlchemy session for each unit of work.
-SessionLocal = sessionmaker(engine)
+DATABASE_URL = os.getenv("DATABASE_URL")
+
+if not DATABASE_URL:
+    raise ValueError("DATABASE_URL is not configured")
+
+engine = create_engine(
+    DATABASE_URL,
+    pool_pre_ping=True
+)
+
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
+
+Base = declarative_base()
 
 
-def init_db() -> None:
-    """Create the extension, tables and indexes if missing (does not alter existing tables)."""
-    with engine.begin() as conn:
-        # pgvector adds the vector data type and similarity-search operations to PostgreSQL.
-        conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
-        # SQLAlchemy compares its Python models with PostgreSQL and creates anything missing.
-        Base.metadata.create_all(conn)
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
