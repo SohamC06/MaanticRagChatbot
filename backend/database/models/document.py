@@ -11,7 +11,7 @@ from sqlalchemy.dialects.postgresql import ARRAY, TSVECTOR
 from sqlalchemy.orm import relationship
 from pgvector.sqlalchemy import Vector
 
-from backend.database.connection import Base
+from database.connection import Base
 
 
 class Document(Base):

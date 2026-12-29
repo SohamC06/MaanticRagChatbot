@@ -5,7 +5,7 @@ from collections.abc import Iterator
 
 from langchain_core.messages import HumanMessage
 
-from backend.rag.pipeline import chat_graph
+from rag.pipeline import chat_graph
 
 log = logging.getLogger(__name__)
 

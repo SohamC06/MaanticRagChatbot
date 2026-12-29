@@ -4,10 +4,10 @@ from dataclasses import dataclass
 from sqlalchemy import Text, cast, func, literal_column, select, union_all
 from sqlalchemy.dialects.postgresql import TSQUERY
 
-from backend import config
-from backend.database.connection import SessionLocal
-from backend.rag import embeddings
-from backend.database.models import Chunk, Document
+import config
+from database.connection import SessionLocal
+from rag import embeddings
+from database.models import Chunk, Document
 
 
 def _search_statement(query: str, query_vec, principals: list[str]):

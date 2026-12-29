@@ -4,8 +4,8 @@ from sqlalchemy.orm import Session
 from pydantic import BaseModel, EmailStr
 from pwdlib import PasswordHash
 
-from backend.database.connection import get_db
-from backend.database.models import User
+from database.connection import get_db
+from database.models import User
 
 router = APIRouter(
     prefix="/api/auth",

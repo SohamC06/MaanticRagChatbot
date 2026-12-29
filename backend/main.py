@@ -1,10 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
-from backend.database.connection import engine
-from backend.api.routes.admin import router as admin_router
-from backend.api.routes.auth import router as auth_router
-from backend.api.routes.chat import router as chat_router
+from database.connection import engine
+from api.routes.admin import router as admin_router
+from api.routes.auth import router as auth_router
+from api.routes.chat import router as chat_router
 
 app = FastAPI(title="Maantic Chatbot API")
 app.include_router(admin_router)

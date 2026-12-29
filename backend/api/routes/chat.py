@@ -7,8 +7,8 @@ from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
-from backend.rag.retrieval import retrieve
-from backend.services.chat_service import stream_answer
+from rag.retrieval import retrieve
+from services.chat_service import stream_answer
 
 
 router = APIRouter(prefix="/api", tags=["Chat"])

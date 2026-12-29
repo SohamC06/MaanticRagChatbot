@@ -6,8 +6,8 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.graph import END, START, MessagesState, StateGraph
 
-from backend import config
-from backend.rag.retrieval import retrieve
+import config
+from rag.retrieval import retrieve
 
 NO_ANSWER = "I don't know."
 

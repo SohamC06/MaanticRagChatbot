@@ -3,7 +3,7 @@ from sqlalchemy import Column, String, Text, Boolean, DateTime
 from sqlalchemy import CheckConstraint, text, func
 from sqlalchemy.dialects.postgresql import UUID
 
-from backend.database.connection import Base
+from database.connection import Base
 
 
 class User(Base):

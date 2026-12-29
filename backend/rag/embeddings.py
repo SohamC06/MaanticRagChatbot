@@ -8,7 +8,7 @@ from functools import lru_cache
 from fastembed import TextEmbedding
 from fastembed.rerank.cross_encoder import TextCrossEncoder
 
-from backend import config
+import config
 
 
 @lru_cache

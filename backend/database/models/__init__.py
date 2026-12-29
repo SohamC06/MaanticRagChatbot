@@ -1,2 +1,2 @@
-from backend.database.models.user import User
-from backend.database.models.document import Document, Chunk
+from database.models.user import User
+from database.models.document import Document, Chunk

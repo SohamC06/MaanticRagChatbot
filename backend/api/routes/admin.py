@@ -5,9 +5,9 @@ from sqlalchemy.exc import IntegrityError
 from pwdlib import PasswordHash
 from uuid import UUID
 
-from backend.database.connection import get_db
-from backend.database.models import User
-from backend.api.schemas.user import UserCreate, UserResponse
+from database.connection import get_db
+from database.models import User
+from api.schemas.user import UserCreate, UserResponse
 
 
 router = APIRouter(
