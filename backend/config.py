@@ -15,7 +15,7 @@ RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"  # small enough for CPU
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 CANDIDATES = 30   # Maximum candidates kept by each individual search method.
 RERANK_POOL = 20  # Highest-ranked candidates combined by the two search methods.
-TOP_K = 5         # Final chunks sent to the language model as source context.
+TOP_K = 10         # Final chunks sent to the language model as source context.
 
 # GEMINI_MODEL selects which Google Gemini model answers chat questions.
 # The API key itself is read separately from GEMINI_API_KEY by the Gemini library.

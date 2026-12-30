@@ -58,6 +58,7 @@ def _search_statement(query: str, query_vec, principals: list[str]):
             Document.title,
             Document.web_url,
             Chunk.content,
+            Chunk.page, 
         )
         .join(fused, fused.c.id == Chunk.id)
         .join(Chunk.document)
@@ -73,6 +74,7 @@ class Result:
     title: str
     web_url: str | None
     content: str
+    page: int | None   
     score: float
 
 
