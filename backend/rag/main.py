@@ -4,9 +4,9 @@ from pathlib import Path
 from pypdf import PdfReader
 from langchain_core.documents import Document
 
-from split import split_documents
-from embedding import generate_embeddings, generate_query_embedding
-from database import store_embeddings, similarity_search
+from rag.split import split_documents
+from rag.embedding import generate_embeddings, generate_query_embedding
+from rag.database import store_embeddings, similarity_search
 
 
 DOCUMENTS_DIR = Path(__file__).parent / "documents"

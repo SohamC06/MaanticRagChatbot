@@ -1,18 +1,10 @@
+"""Thin wrapper over the shared fastembed functions, so ingestion and retrieval use one model."""
+from rag.embeddings import embed_passages, embed_query
 
-from sentence_transformers import SentenceTransformer
 
-MODEL_NAME = "BAAI/bge-small-en-v1.5"
-model = SentenceTransformer(
-    MODEL_NAME,
-    device="cpu"
-)
 def generate_embeddings(chunks):
-    texts = [chunk.page_content for chunk in chunks]
-    embeddings = model.encode( texts, normalize_embeddings=True)
-    return embeddings
+    return embed_passages([chunk.page_content for chunk in chunks])
 
 
 def generate_query_embedding(query):
-    query = ("Represent this sentence for searching relevant passages: " + query)
-    embedding = model.encode(query,normalize_embeddings=True)
-    return embedding
+    return embed_query(query)

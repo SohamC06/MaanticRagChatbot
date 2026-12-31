@@ -17,7 +17,8 @@ def get_connection():
         raise ValueError("DATABASE_URL is not configured.")
 
     conn = psycopg.connect(
-        DATABASE_URL,
+        # psycopg does not understand the SQLAlchemy "+psycopg" suffix
+        DATABASE_URL.replace("postgresql+psycopg://", "postgresql://", 1),
         prepare_threshold=None
     )
 
@@ -69,7 +70,7 @@ def store_embeddings(chunks, embeddings):
                         document_id,
                         title,
                         None,
-                        []
+                        ["sales"]
                     )
                 )
 
